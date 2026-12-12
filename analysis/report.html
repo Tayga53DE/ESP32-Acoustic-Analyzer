@@ -1,0 +1,35 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>WAVNAME</title>
+<style>
+body{background:#101b25;color:#dceaf3;font:16px system-ui;margin:3% auto;width:94%;max-width:1180px}
+audio,canvas{width:100%}small{color:#69ddce}h1{margin:8px 0}canvas{cursor:crosshair}
+</style>
+<small>ACOUSTIC ANALYZER　 /　48 kHz　 ·　 MONO　 ·　 PCM 16</small>
+<h1>WAVNAME</h1><audio controls src="../recordings/WAVNAME"></audio>
+<canvas width="1120" height="620"></canvas>
+<p>Spektrogramm · Hann-Fenster mit 2048 Samples · 10 ms Schrittweite · stärkster Wert je Frequenzzeile</p>
+<script>
+const cv=document.querySelector('canvas'), c=cv.getContext('2d'), a=document.querySelector('audio');
+const b=BOUNDS, p=atob('PIXELS'), scale=Math.max(.001,...b.flat().map(Math.abs));
+const color=t=>'hsl('+(226-184*t)+' 85% '+(6+68*t)+'%)';
+c.font='15px system-ui';c.fillStyle='#192938';c.fillRect(80,40,1000,180);
+for(let x=0;x<1000;x++){
+ c.fillStyle='#65dfce';c.fillRect(80+x,130-90*b[x][1]/scale,1,1+90*(b[x][1]-b[x][0])/scale);
+ for(let y=0;y<256;y++){
+  c.fillStyle=color(p.charCodeAt(x*256+y)/255);c.fillRect(80+x,545-y,1,1);
+ }
+ c.fillStyle=color(x/1000);c.fillRect(80+x,582,1,8);
+}
+c.fillStyle='#dceaf3';
+c.fillText('Wellenform · Skala ±'+scale.toFixed(4)+' FS',80,25);
+c.fillText('Spektrogramm · Frequenz in kHz',80,277);
+for(let k=0;k<=24;k+=6)c.fillText(k,40,550-k*256/24);
+c.textAlign='center';
+for(let i=0;i<=10;i++){
+ const x=80+i*100;c.fillStyle='#ffffff25';c.fillRect(x,40,1,180);c.fillRect(x,290,1,256);
+ c.fillStyle='#dceaf3';c.fillText(i+' s',x,240);c.fillText(i+' s',x,566);
+ if(i%2===0)c.fillText((i*10-100)+' dBFS',x,611);
+}
+const bg=c.getImageData(0,0,1120,620);
+a.ontimeupdate=()=>{c.putImageData(bg,0,0);c.fillStyle='#fff';c.fillRect(80+100*a.currentTime,40,2,506)};
+cv.onclick=e=>{a.currentTime=Math.max(0,Math.min(10,(e.offsetX*1120/cv.clientWidth-80)/100))};
+</script></html>
